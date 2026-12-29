@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2447d6">
+<title>My To-Do</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f6f8fb;--card:#fff;--fg:#131c31;--line:#dbe1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1322;--card:#151d31;--fg:#e8ecf6;--line:#28334d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:24px 16px}
+form,li{display:flex;gap:10px;align-items:center}
+input[type=text]{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+button{border:0;border-radius:10px;padding:14px 18px;background:#2447d6;color:#fff;font:600 16px system-ui}
+ul{list-style:none;padding:0}li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+li label{flex:1;display:flex;gap:12px;align-items:center;min-width:0;overflow-wrap:anywhere}
+li input{width:22px;height:22px;flex:none}li input:checked+span{text-decoration:line-through;opacity:.5}
+li button{background:none;color:inherit;opacity:.6;padding:4px 8px}
+</style></head><body><main>
+<h1>My To-Do</h1>
+<form><input type="text" id="t" placeholder="Add a task" aria-label="New task" autocomplete="off"><button>Add</button></form>
+<ul></ul><p id="info"></p></main>
+<script>
+const ul=document.querySelector('ul'),t=document.getElementById('t'),info=document.getElementById('info');
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('gsp-todo'))||[]}catch(e){}
+function save(){localStorage.setItem('gsp-todo',JSON.stringify(tasks));draw()}
+function draw(){ul.textContent='';tasks.forEach((x,i)=>{
+const li=document.createElement('li'),l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),d=document.createElement('button');
+c.type='checkbox';c.checked=x.done;c.onchange=()=>{x.done=c.checked;save()};s.textContent=x.text;
+d.textContent='✕';d.setAttribute('aria-label','Delete '+x.text);d.onclick=()=>{tasks.splice(i,1);save()};
+l.append(c,s);li.append(l,d);ul.append(li)});
+info.textContent=tasks.length?tasks.filter(x=>!x.done).length+' left':'No tasks yet. Add your first one above.'}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(v){tasks.unshift({text:v,done:false});t.value='';save()}};
+draw();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
